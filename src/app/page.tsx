@@ -3,6 +3,8 @@ import { getOverviewStats, getCumulativeCasualties, getAgeDistribution, getInfra
 import { hadiths } from '@/lib/hadiths';
 import { DashboardClient } from '@/components/dashboard-client'; // Import the new client component
 
+export const revalidate = 3600; // Cache via ISR for 1 hour (daily dataset updates)
+
 // The main page is now a Server Component
 export default async function HomePage() {
   // Fetch all data on the server in parallel

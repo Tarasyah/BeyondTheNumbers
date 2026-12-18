@@ -1,42 +1,53 @@
 // src/app/layout.tsx
-"use client";
-
+import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import { CustomThemeProvider } from '@/components/custom-theme-provider';
 import { Header } from '@/components/layout/header';
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import { Inter } from 'next/font/google';
-import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import {
+  Inter,
+  Cabin_Sketch,
+  IM_Fell_Great_Primer,
+  Fredericka_the_Great,
+} from 'next/font/google';
 import { StarsBackground } from '@/components/layout/stars-background';
+import { BodyClassNameUpdater } from '@/components/layout/body-class-updater';
+import { TabTransitionProvider } from '@/components/layout/tab-transition';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-inter',
+});
 
-// This client component manages the body's background class
-function BodyClassNameUpdater() {
-  const pathname = usePathname();
+const cabinSketch = Cabin_Sketch({
+  subsets: ['latin'],
+  weight: ['400'],
+  display: 'swap',
+  variable: '--font-cabin-sketch',
+});
 
-  useEffect(() => {
-    const body = document.body;
-    const isDashboardOrChronology = pathname === '/' || pathname === '/chronology';
+const imFell = IM_Fell_Great_Primer({
+  subsets: ['latin'],
+  weight: ['400'],
+  display: 'swap',
+  variable: '--font-im-fell',
+});
 
-    // Always remove classes first to avoid conflicts
-    body.classList.remove('dashboard-bg', 'non-dashboard-bg');
+const fredericka = Fredericka_the_Great({
+  subsets: ['latin'],
+  weight: ['400'],
+  display: 'swap',
+  variable: '--font-fredericka',
+});
 
-    // Add the correct class based on the current path
-    if (isDashboardOrChronology) {
-      body.classList.add('dashboard-bg');
-    } else {
-      body.classList.add('non-dashboard-bg');
-    }
-
-  }, [pathname]);
-
-  return null; // This component does not render anything
-}
-
+export const metadata: Metadata = {
+  title: 'Beyond the Numbers',
+  description: 'The Palestine Data & Memorial Project.',
+};
 
 export default function RootLayout({
   children,
@@ -46,17 +57,25 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <title>Beyond the Numbers</title>
-        <meta name="description" content="The Palestine Data & Memorial Project." />
         <meta name="view-transition" content="same-origin" />
       </head>
-      <body className={cn("font-sans antialiased", inter.variable)}>
+      <body
+        className={cn(
+          'font-sans antialiased overflow-x-hidden',
+          inter.variable,
+          cabinSketch.variable,
+          imFell.variable,
+          fredericka.variable
+        )}
+      >
         <CustomThemeProvider>
-          <BodyClassNameUpdater />
-          <StarsBackground />
-          <Header />
-          <main className="flex-1 pt-20">{children}</main>
-          <Toaster />
+          <TabTransitionProvider>
+            <BodyClassNameUpdater />
+            <StarsBackground />
+            <Header />
+            <main className="flex-1 pt-20">{children}</main>
+            <Toaster />
+          </TabTransitionProvider>
         </CustomThemeProvider>
         <Analytics />
       </body>

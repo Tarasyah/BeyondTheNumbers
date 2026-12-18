@@ -21,6 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { login } from '../admin/actions';
 import dynamic from 'next/dynamic';
+import { FEED_TTL_MS, getClientCache, setClientCache } from '@/lib/client-cache';
 
 
 const PostCard = ({ entry }: { entry: GuestbookEntry }) => {
@@ -37,18 +38,18 @@ const PostCard = ({ entry }: { entry: GuestbookEntry }) => {
 
   return (
     <div ref={cardRef} className="scroll-fade">
-      <Card className="bg-card/80 backdrop-blur-sm">
-        <CardHeader className="p-4">
+      <Card className="bg-card/85 border-border/40">
+        <CardHeader className="p-4 sm:p-5">
           <div className="flex items-center gap-3">
-            <UserCircle className="h-8 w-8 text-muted-foreground" />
-            <div>
-              <p className="font-semibold text-foreground">{entry.author_name}</p>
+            <UserCircle className="h-8 w-8 text-muted-foreground shrink-0" />
+            <div className="min-w-0">
+              <p className="font-semibold text-foreground truncate">{entry.author_name}</p>
               <p className="text-xs text-muted-foreground">{timeAgo}</p>
             </div>
           </div>
         </CardHeader>
-        <CardContent className="p-4 pt-0">
-          <p className="text-foreground/90 whitespace-pre-wrap">{entry.content}</p>
+        <CardContent className="p-4 sm:p-5 pt-0 sm:pt-0">
+          <p className="text-foreground/90 whitespace-pre-wrap break-words leading-relaxed">{entry.content}</p>
         </CardContent>
       </Card>
     </div>
@@ -232,12 +233,21 @@ function FeedPageContent() {
   const [isPending, startTransition] = useTransition();
 
   const fetchEntries = useCallback(async (pageNum: number) => {
+      const cacheKey = `feed:entries:v1:${pageNum}`;
+      const cached = getClientCache<GuestbookEntry[]>(cacheKey);
+      if (cached) {
+        if (cached.length < POSTS_PER_PAGE) {
+          setHasMore(false);
+        }
+        return cached;
+      }
+
       const from = (pageNum - 1) * POSTS_PER_PAGE;
       const to = from + POSTS_PER_PAGE - 1;
 
       const { data, error } = await supabase
         .from('guestbook_entries')
-        .select('*')
+        .select('id, created_at, author_name, content, is_approved')
         .eq('is_approved', true)
         .order('created_at', { ascending: false })
         .range(from, to);
@@ -246,10 +256,12 @@ function FeedPageContent() {
         toast({ variant: "destructive", title: "Error", description: `Failed to load entries: ${error.message}` });
         return [];
       } else {
-        if (data.length < POSTS_PER_PAGE) {
+        const result = (data as GuestbookEntry[]) || [];
+        setClientCache(cacheKey, result, FEED_TTL_MS);
+        if (result.length < POSTS_PER_PAGE) {
           setHasMore(false);
         }
-        return data as GuestbookEntry[];
+        return result;
       }
     }, [supabase, toast]);
 

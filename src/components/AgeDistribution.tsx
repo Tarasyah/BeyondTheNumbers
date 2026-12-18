@@ -179,10 +179,10 @@ export function AgeDistribution({ data }: { data: AgePoint[] | null }) {
                 </div>
                 {averageAge > 0 && (
                     <div className="mt-8 text-center" ref={ageRef}>
-                        <div className="text-6xl font-bold text-yellow-400">{animatedAverageAge.toFixed(1)}</div>
-                        <p className="text-muted-foreground mt-2">Average age at death</p>
+                        <div className="text-5xl sm:text-6xl font-bold text-yellow-400 tabular-nums">{animatedAverageAge.toFixed(1)}</div>
+                        <p className="text-muted-foreground mt-2 text-sm">Average age at death</p>
                         <div ref={progressRef}>
-                          <Progress value={animatedProgress} className="w-1/2 mx-auto mt-4 h-2 bg-muted [&>div]:bg-yellow-400" />
+                          <Progress value={animatedProgress} className="w-2/3 sm:w-1/2 mx-auto mt-4 h-2 bg-muted [&>div]:bg-yellow-400" />
                         </div>
                     </div>
                 )}

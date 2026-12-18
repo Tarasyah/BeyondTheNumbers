@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { format, parseISO } from 'date-fns';
 import { useState, useEffect, useRef } from 'react';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
+import { Skeleton } from '@/components/ui/skeleton';
 import Autoplay from "embla-carousel-autoplay";
 
 
@@ -74,11 +75,11 @@ const StatCard = ({ title, value }: { title: string; value: number | string | nu
         <div ref={ref} className="animated-gradient-border-card-neutral">
             <div className="content-card">
                  <Card className="bg-transparent text-center h-full border-none shadow-none">
-                    <CardHeader className="pb-2 pt-6">
-                        <div className="text-3xl md:text-4xl font-bold text-primary">{displayValue}</div>
+                    <CardHeader className="pb-2 pt-5 px-4">
+                        <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary tabular-nums">{displayValue}</div>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <p className="text-sm text-muted-foreground">{title}</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground leading-tight">{title}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -100,7 +101,21 @@ export function InfrastructureStats({ data }: { data: any | null }) {
         "/AA-20250120-36803295-36803294-THE_DESTRUCTION_INFLICTED_BY_THE_ISRAELI_ARMY_ON_JABALIA-1737358369.webp",
     ];
 
-    if (!data) return <div>Loading...</div>;
+    if (!data) {
+      return (
+        <div className="p-6 md:p-8 space-y-6">
+          <Skeleton className="h-6 w-72" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-28 w-full rounded-lg" />
+              ))}
+            </div>
+            <Skeleton className="h-64 md:h-80 w-full rounded-lg" />
+          </div>
+        </div>
+      );
+    }
 
     const formattedDate = data.date ? format(parseISO(data.date), 'MMMM d, yyyy') : '';
 
@@ -132,8 +147,8 @@ export function InfrastructureStats({ data }: { data: any | null }) {
                         loop: true,
                     }}
                     className="relative w-full h-64 md:h-80 rounded-lg overflow-hidden"
-                    onMouseEnter={plugin.current.stop}
-                    onMouseLeave={plugin.current.play}
+                    onMouseEnter={() => plugin.current.stop()}
+                    onMouseLeave={() => plugin.current.play()}
                 >
                     <CarouselContent>
                         {images.map((src, index) => (

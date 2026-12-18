@@ -2,51 +2,56 @@
 "use client";
 
 import { usePathname } from 'next/navigation';
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
+
+const STAR_COUNT = 72;
 
 export function StarsBackground() {
-    const pathname = usePathname();
-    const [stars, setStars] = useState<JSX.Element[] | null>(null);
+  const pathname = usePathname();
+  const showStars = pathname === '/martyrs' || pathname === '/feed';
 
-    const showStars = useMemo(() => {
-        return pathname === '/martyrs' || pathname === '/feed';
-    }, [pathname]);
+  // Deterministic pseudo-random stars to avoid layout shift and excessive DOM nodes
+  const stars = useMemo(() => {
+    return Array.from({ length: STAR_COUNT }, (_, i) => {
+      const seed1 = ((i * 37 + 13) % 100);
+      const seed2 = ((i * 73 + 29) % 100);
+      const moveDuration = 45 + (i % 35);
+      const twinkleDuration = 5 + (i % 6);
+      const delay = -(i % 20);
+      const sizeRem = 0.1 + ((i % 3) * 0.06);
 
-    useEffect(() => {
-        if (showStars) {
-            const generatedStars = Array.from({ length: 300 }).map((_, i) => {
-                const style = {
-                    animationDuration: `${Math.random() * 40 + 40}s, ${Math.random() * 5 + 5}s`,
-                    animationDelay: `${Math.random() * 5}s, ${Math.random() * 10}s`,
-                    left: `${Math.random() * 100}vw`,
-                    top: `${Math.random() * 100}vh`,
-                    height: `${Math.random() * 0.2 + 0.1}rem`,
-                    width: `${Math.random() * 0.2 + 0.1}rem`,
-                };
-                return (
-                    <p
-                        key={i}
-                        className="star absolute rounded-full bg-white"
-                        style={style}
-                    ></p>
-                );
-            });
-            setStars(generatedStars);
-        } else {
-            setStars(null);
-        }
-    }, [showStars]);
+      return {
+        id: i,
+        style: {
+          animationDuration: `${moveDuration}s, ${twinkleDuration}s`,
+          animationDelay: `${delay}s, ${delay / 2}s`,
+          left: `${seed1}vw`,
+          top: `${seed2}vh`,
+          height: `${sizeRem}rem`,
+          width: `${sizeRem}rem`,
+        },
+      };
+    });
+  }, []);
 
+  if (!showStars) {
+    return null;
+  }
 
-    if (!showStars) {
-        return null;
-    }
-
-    return (
-        <div className="fixed top-0 left-0 w-full h-full -z-10 overflow-hidden">
-            <div className="relative w-full h-full">
-                {stars}
-            </div>
-        </div>
-    );
+  return (
+    <div
+      className="fixed inset-0 -z-10 overflow-hidden pointer-events-none"
+      aria-hidden="true"
+    >
+      <div className="relative w-full h-full">
+        {stars.map((star) => (
+          <span
+            key={star.id}
+            className="star absolute rounded-full bg-white will-change-transform"
+            style={star.style}
+          />
+        ))}
+      </div>
+    </div>
+  );
 }

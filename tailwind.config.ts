@@ -18,11 +18,11 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', 'sans-serif'],
-        'cabin-sketch': ['"Cabin Sketch"', 'sans-serif'],
-        'im-fell': ['"IM Fell Great Primer"', 'serif'],
-        'fredericka-the-great': ['"Fredericka the Great"', 'cursive'],
-        lato: ['Lato', 'sans-serif'],
+        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        'cabin-sketch': ['var(--font-cabin-sketch)', 'cursive', 'sans-serif'],
+        'im-fell': ['var(--font-im-fell)', 'Georgia', 'serif'],
+        'fredericka-the-great': ['var(--font-fredericka)', 'cursive', 'serif'],
+        lato: ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       colors: {
         background: 'hsl(var(--background))',

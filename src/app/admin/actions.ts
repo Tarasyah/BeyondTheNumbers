@@ -4,14 +4,17 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 
-// Fungsi untuk membuat client Supabase dengan hak akses penuh (kunci master)
+// Fungsi untuk membuat client Supabase dengan hak akses penuh (hanya di server)
 async function createSupabaseAdminClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceKey) {
-    throw new Error('Supabase URL or Service Role Key is missing.');
+  const secretKey =
+    process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !secretKey) {
+    throw new Error('Supabase URL or Server Secret Key is missing.');
   }
-  return createClient(supabaseUrl, serviceKey);
+  return createClient(supabaseUrl, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
 // --- FUNGSI BARU DITAMBAHKAN DI SINI ---

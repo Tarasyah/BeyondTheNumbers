@@ -13,14 +13,74 @@ export interface WestBankDailyCasualties {
     injured_cum: number;
 }
 
+export interface LebanonDailyCasualties {
+  date: string;
+  report_source?: string | null;
+  report_period?: number | null;
+  phase?: number | null;
+  killed?: number | null;
+  injured?: number | null;
+  killed_cum: number | null;
+  injured_cum: number | null;
+  killed_cum_reported?: number | null;
+  injured_cum_reported?: number | null;
+}
+
+export interface DatasetSummary {
+  gaza?: {
+    reports?: number;
+    last_update?: string;
+    massacres?: number;
+    killed?: {
+      total?: number;
+      children?: number;
+      women?: number;
+      civil_defence?: number;
+      press?: number;
+      medical?: number;
+    };
+    famine?: {
+      total?: number;
+      children?: number;
+    };
+    injured?: {
+      total?: number;
+    };
+  };
+  west_bank?: {
+    reports?: number;
+    last_update?: string;
+    settler_attacks?: number;
+    killed?: {
+      total?: number;
+      children?: number;
+    };
+    injured?: {
+      total?: number;
+      children?: number;
+    };
+  };
+  lebanon?: {
+    reports?: number;
+    first_report?: string;
+    last_update?: string;
+    killed?: {
+      total?: number;
+    };
+    injured?: {
+      total?: number;
+    };
+  };
+}
+
 export interface Martyr {
-  id: number; // Changed from string to number for sorting and key purposes
-  name: string;
-  en_name: string;
-  dob: string | null; // Allow null for dob
-  sex: "m" | "f";
-  age: number | null; // Allow null for age
-  source?: string;
+  id: number;
+  name: string | null;
+  en_name: string | null;
+  dob?: string | null;
+  sex?: "m" | "f" | string | null;
+  age: number | null;
+  source?: string | null;
 }
 
 
