@@ -1,0 +1,33 @@
+name: Sync Tech For Palestine Data
+
+on:
+  schedule:
+    # Runs at 00:00, 10:00, and 20:00 UTC (07:00, 17:00, and 03:00 WIB)
+    - cron: '0 */10 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-supabase-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Supabase client
+        run: npm install --no-save @supabase/supabase-js
+
+      - name: Run full dataset replacement sync
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/sync-data.mjs
